@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>One Choice Too Fast — Romeo & Juliet Theme Game</title>
+  <style>
+    :root{
+      --bg:#0b0b10;
+      --panel:#11121a;
+      --panel2:#0f1017;
+      --stroke:rgba(255,255,255,.10);
+      --stroke2:rgba(255,255,255,.16);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.70);
+      --muted2:rgba(255,255,255,.55);
+      --good:#b7ffcf;
+      --warn:#ffe3a6;
+      --bad:#ffb7b7;
+      --accent:#ffffff;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --r:18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(1000px 700px at 12% 10%, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(255,255,255,.08), transparent 55%),
+        radial-gradient(700px 500px at 55% 85%, rgba(255,255,255,.06), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 26px 18px 46px; }
+    .top{
+      display:flex; gap:14px; align-items:stretch; flex-wrap:wrap;
+      margin-bottom: 14px;
+    }
+    .hero{
+      flex: 1 1 520px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute;
+      inset:-120px -180px auto auto;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.16), transparent 60%);
+      transform: rotate(20deg);
+      pointer-events:none;
+    }
+    h1{ margin:0 0 6px; font-size: 30px; letter-spacing:.2px; }
+    .sub{ margin:0; color:var(--muted); font-size: 14px; }
+    .badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top: 12px; }
+    .badge{
+      font-size:12px; color:var(--muted);
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+      padding: 7px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .side{
+      flex: 1 1 260px;
+      display:grid;
+      gap: 12px;
+      min-width: 260px;
+    }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .panel h3{ margin:0 0 8px; font-size: 14px; letter-spacing:.2px; color:var(--muted); font-weight: 650; }
+    .theme{
+      font-size: 14px;
+      color: var(--text);
+      padding: 12px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 880px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 8px 0 10px; }
+    .pill{
+      font-size: 12px;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+    }
+    .bigTag{
+      font-size: 12px;
+      color: rgba(0,0,0,.85);
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      border:1px solid rgba(255,255,255,.35);
+      font-weight: 750;
+    }
+
+    .meters{ display:grid; gap: 10px; }
+    .meter{
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .label{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size: 13px; color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: rgba(255,255,255,.92);
+      transition: width .35s ease;
+    }
+    .hint{
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .quote{
+      margin-top: 10px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+      color: rgba(255,255,255,.88);
+      position:relative;
+    }
+    .quote:before{
+      content:"“";
+      position:absolute; left: 10px; top: -10px;
+      font-size: 34px;
+      color: rgba(255,255,255,.25);
+    }
+    .sceneText{
+      margin-top: 12px;
+      font-size: 18px;
+      color: rgba(255,255,255,.93);
+      line-height: 1.45;
+    }
+
+    .choices{ margin-top: 14px; display:grid; gap: 10px; }
+    button.choice{
+      width:100%;
+      text-align:left;
+      border-radius: 16px;
+      padding: 12px 12px;
+      background: rgba(0,0,0,.16);
+      border: 1px solid var(--stroke);
+      color: rgba(255,255,255,.92);
+      cursor:pointer;
+      transition: transform .06s ease, border-color .2s ease, background .2s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    button.choice:hover{
+      background: rgba(255,255,255,.05);
+      border-color: var(--stroke2);
+    }
+    button.choice:active{ transform: translateY(1px); }
+    .choiceTop{
+      display:flex; gap:10px; align-items:flex-start; justify-content:space-between;
+    }
+    .choiceText{ font-size: 15px; }
+    .delta{
+      display:flex; gap: 6px; flex-wrap:wrap; justify-content:flex-end;
+      font-size: 12px; color: var(--muted);
+      margin-left: 10px;
+      white-space: nowrap;
+    }
+    .delta span{
+      border:1px solid var(--stroke);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.14);
+    }
+    .why{
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 12px;
+    }
+    .btn{
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.9);
+      cursor:pointer;
+      transition: background .2s ease, border-color .2s ease, transform .06s ease;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .btn:hover{ background: rgba(255,255,255,.06); border-color: var(--stroke2); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: rgba(255,255,255,.90);
+      color: rgba(0,0,0,.90);
+      border-color: rgba(255,255,255,.55);
+    }
+    .btn.primary:hover{ background: rgba(255,255,255,1); }
+
+    .mini{
+      font-size: 12px; color: var(--muted2);
+      margin-top: 10px;
+    }
+
+    .recap{
+      margin-top: 12px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.16);
+      padding: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,.86);
+    }
+    .recap strong{ color: rgba(255,255,255,.95); }
+    .recap .line{ margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+    .watermark{
+      margin-top: 14px;
+      text-align:center;
+      font-size: 12px;
+      color: rgba(255,255,255,.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="hero">
+        <h1>One Choice Too Fast</h1>
+        <p class="sub">A Romeo & Juliet interactive story game about impulsive decisions and irreversible consequences.</p>
+        <div class="badges">
+          <span class="badge">ENG2D Theme Game</span>
+          <span class="badge">Choices → Consequences</span>
+          <span class="badge" id="progressBadge">Progress: 1 / 12</span>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="panel">
+          <h3>Theme Statement</h3>
+          <div class="theme" id="themeBox"></div>
+        </div>
+        <div class="panel">
+          <h3>Quick Controls (for filming)</h3>
+          <div class="controls">
+            <button class="btn primary" id="demoBtn" title="Auto-picks a choice so you can show lots of scenes quickly">Demo Mode: ON</button>
+            <button class="btn" id="skipBtn" title="Jump to the next scene (keeps your stats)">Skip Scene</button>
+            <button class="btn" id="resetBtn" title="Restart the game">Restart</button>
+          </div>
+          <div class="mini">Demo Mode chooses an option automatically after a short pause — perfect for showing length on video.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row">
+          <span class="bigTag" id="sceneTag">Scene 1</span>
+          <span class="pill" id="actTag">Act 1</span>
+          <span class="pill" id="pathTag">Path: Balanced</span>
+          <span class="pill" id="sceneCountTag">Scene 1 of 12</span>
+        </div>
+
+        <div class="quote" id="quoteBox"></div>
+        <div class="sceneText" id="sceneText"></div>
+
+        <div class="choices" id="choices"></div>
+        <div class="recap" id="recapBox" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="meters">
+          <div class="meter">
+            <div class="label"><span>Tragedy Meter</span><span id="tmVal">0</span></div>
+            <div class="bar"><div class="fill" id="tmBar"></div></div>
+            <div class="hint">Higher = more rushed choices → harsher outcomes.</div>
+          </div>
+
+          <div class="meter">
+            <div class="label"><span>Reputation</span><span id="repVal">50</span></div>
+            <div class="bar"><div class="fill" id="repBar"></div></div>
+            <div class="hint">How others view you (family, friends, society).</div>
+          </div>
+
+          <div class="meter">
+            <div class="label"><span>Clarity</span><span id="clrVal">50</span></div>
+            <div class="bar"><div class="fill" id="clrBar"></div></div>
+            <div class="hint">Communication & planning. Low clarity makes misunderstandings worse.</div>
+          </div>
+        </div>
+
+        <div class="watermark">Made for a video presentation (teacher doesn’t need to play)</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ===== Theme =====
+  const THEME = "Impulsive decisions driven by strong emotions often lead to irreversible consequences.";
+
+  // ===== State =====
+  const state = {
+    tm: 0,        // tragedy 0..100
+    rep: 50,      // reputation 0..100
+    clr: 50,      // clarity 0..100 (communication / planning)
+    scene: "s1",
+    history: [],
+    demo: true,
+    demoTimer: null
+  };
+
+  // ===== Scenes (12 total, longer game) =====
+  // Note: quotes are short so you can read them in video.
+  const scenes = {
+    s1: {
+      idx: 1,
+      act: "Act 1",
+      title: "The Street Fight",
+      quote: "“Do you bite your thumb at us, sir?”",
+      text: "Tension between the houses explodes in public. The city is already a pressure cooker.",
+      choices: [
+        { text: "Fuel it: shout back and keep the conflict going.", tm:+10, rep:-8, clr:-6, next:"s2", note:"Escalation makes consequences more likely." },
+        { text: "De-escalate: step away and avoid the crowd’s energy.", tm:-3, rep:+6, clr:+4, next:"s2", note:"Self-control interrupts the tragedy chain." },
+        { text: "Stay neutral but watch closely to learn who controls the conflict.", tm:+2, rep:+1, clr:+6, next:"s2", note:"Observation increases clarity without adding drama." }
+      ]
+    },
+
+    s2: {
+      idx: 2,
+      act: "Act 1",
+      title: "The Party Invitation",
+      quote: "“If you be not of the house of Montague…”",
+      text: "Romeo considers going to the Capulet party. It’s risky, exciting, and emotional.",
+      choices: [
+        { text: "Go for the thrill: sneak in without a plan.", tm:+12, rep:-4, clr:-8, next:"s3", note:"Rushing into danger increases risk." },
+        { text: "Go carefully: disguise well and set a safe exit plan.", tm:+3, rep:+2, clr:+8, next:"s3", note:"Planning raises clarity and reduces harm." },
+        { text: "Don’t go: avoid the situation entirely.", tm:-6, rep:+4, clr:+6, next:"s3_alt", note:"Avoiding the trigger reduces tragedy." }
+      ]
+    },
+
+    s3_alt: {
+      idx: 3,
+      act: "Act 1",
+      title: "What You Miss",
+      quote: "“I have a soul of lead…”",
+      text: "By avoiding the party, you avoid instant passion—but you also lose a chance to understand what’s coming.",
+      choices: [
+        { text: "Search for answers: talk to Benvolio about Romeo’s mood and the feud.", tm:-2, rep:+3, clr:+8, next:"s4", note:"Understanding the problem increases clarity." },
+        { text: "Let emotions build: isolate and spiral in your thoughts.", tm:+10, rep:-2, clr:-8, next:"s4", note:"Isolation can make choices more impulsive." }
+      ]
+    },
+
+    s3: {
+      idx: 3,
+      act: "Act 1",
+      title: "Love at First Sight",
+      quote: "“Did my heart love till now?”",
+      text: "Romeo meets Juliet. The moment feels powerful and immediate—like fate.",
+      choices: [
+        { text: "Confess instantly: speak like nothing else matters.", tm:+14, rep:-4, clr:-4, next:"s4", note:"Strong emotion pushes rushed decisions." },
+        { text: "Slow down: learn who she is and what’s at stake first.", tm:-4, rep:+4, clr:+8, next:"s4", note:"Patience reduces irreversible outcomes." },
+        { text: "Keep it secret: share feelings but hide from everyone.", tm:+7, rep:-1, clr:-6, next:"s4", note:"Secrecy lowers clarity and increases misunderstanding." }
+      ]
+    },
+
+    s4: {
+      idx: 4,
+      act: "Act 2",
+      title: "The Balcony",
+      quote: "“It is too rash, too unadvis’d, too sudden…”",
+      text: "Juliet warns that the love is moving too quickly. Romeo feels unstoppable.",
+      choices: [
+        { text: "Propose immediately: commit tonight, no delay.", tm:+16, rep:-3, clr:-5, next:"s5", note:"Speed feels romantic, but consequences grow." },
+        { text: "Promise love but wait: agree to slow the timeline.", tm:-6, rep:+4, clr:+8, next:"s5", note:"Slowing down reduces tragedy." },
+        { text: "Ask for help: involve Friar Laurence for guidance.", tm:+3, rep:+2, clr:+10, next:"s5", note:"Seeking advice increases clarity." }
+      ]
+    },
+
+    s5: {
+      idx: 5,
+      act: "Act 2",
+      title: "Friar Laurence’s Warning",
+      quote: "“Wisely and slow; they stumble that run fast.”",
+      text: "The Friar notices the speed of Romeo’s emotions and warns about extremes.",
+      choices: [
+        { text: "Ignore the warning: treat it like a small obstacle.", tm:+12, rep:-4, clr:-6, next:"s6", note:"Ignoring wisdom boosts impulsivity." },
+        { text: "Take it seriously: build a communication plan for both families.", tm:-4, rep:+6, clr:+12, next:"s6", note:"Planning increases clarity and safety." },
+        { text: "Compromise: marry secretly but set rules to avoid conflict.", tm:+6, rep:+1, clr:+6, next:"s6", note:"Still risky, but less reckless." }
+      ]
+    },
+
+    s6: {
+      idx: 6,
+      act: "Act 3",
+      title: "Public Pressure",
+      quote: "“O, I am fortune’s fool!”",
+      text: "The feud controls the city. Pride and reputation pressure people into fast reactions.",
+      choices: [
+        { text: "Let pride lead: prove yourself publicly.", tm:+14, rep:+2, clr:-8, next:"s7", note:"Pride pushes impulsive confrontation." },
+        { text: "Choose restraint: avoid public drama and protect your future.", tm:-6, rep:+4, clr:+6, next:"s7", note:"Restraint interrupts the conflict cycle." },
+        { text: "Try diplomacy: ask for peace through the Prince’s authority.", tm:+2, rep:+6, clr:+8, next:"s7", note:"Using systems can reduce violence." }
+      ]
+    },
+
+    s7: {
+      idx: 7,
+      act: "Act 3",
+      title: "The Duel Moment",
+      quote: "“A plague o’ both your houses!”",
+      text: "Mercutio and Tybalt clash. Emotions peak—anger, loyalty, grief.",
+      choices: [
+        { text: "Fight immediately: act on rage and loyalty.", tm:+22, rep:-8, clr:-10, next:"s8", note:"A rushed act creates irreversible consequences." },
+        { text: "Stop it: physically separate them and refuse violence.", tm:-8, rep:+8, clr:+8, next:"s8", note:"Stopping violence reduces tragedy." },
+        { text: "Call for help: pull others in, even if it feels embarrassing.", tm:-4, rep:+4, clr:+10, next:"s8", note:"Communication prevents misunderstanding." }
+      ]
+    },
+
+    s8: {
+      idx: 8,
+      act: "Act 3",
+      title: "Aftermath & Punishment",
+      quote: "“Mercy but murders, pardoning those that kill.”",
+      text: "Consequences hit: banishment, grief, fear. The situation becomes urgent and unstable.",
+      choices: [
+        { text: "Panic: make fast decisions without telling anyone.", tm:+14, rep:-6, clr:-12, next:"s9", note:"Panic lowers clarity and increases tragedy." },
+        { text: "Make a plan: communicate clearly with the Friar and Juliet.", tm:-6, rep:+4, clr:+12, next:"s9", note:"Clarity reduces irreversible outcomes." },
+        { text: "Seek accountability: accept consequences and avoid more violence.", tm:-4, rep:+8, clr:+6, next:"s9", note:"Responsibility slows the tragedy chain." }
+      ]
+    },
+
+    s9: {
+      idx: 9,
+      act: "Act 4",
+      title: "The Forced Marriage",
+      quote: "“I think it best you married with the county.”",
+      text: "Juliet is pressured into marrying Paris. Fear and urgency take over.",
+      choices: [
+        { text: "React immediately: agree to anything just to survive.", tm:+12, rep:-2, clr:-6, next:"s10", note:"Fear can cause rushed choices." },
+        { text: "Ask for time: request a delay to create a safer plan.", tm:-4, rep:+3, clr:+8, next:"s10", note:"Time increases thoughtful decisions." },
+        { text: "Tell the truth to someone trustworthy in the household.", tm:-2, rep:+6, clr:+10, next:"s10", note:"Honesty can prevent disaster." }
+      ]
+    },
+
+    s10: {
+      idx: 10,
+      act: "Act 4",
+      title: "The Potion Plan",
+      quote: "“Give me, give me! O, tell not me of fear!”",
+      text: "A risky plan is offered. It depends on timing, messages, and trust.",
+      choices: [
+        { text: "Take the potion with no backup plan.", tm:+18, rep:-2, clr:-14, next:"s11", note:"Speed without communication increases disaster." },
+        { text: "Take the potion but confirm timing and send TWO messages.", tm:-4, rep:+2, clr:+14, next:"s11", note:"Extra communication increases clarity." },
+        { text: "Refuse the potion and seek another safe path.", tm:-6, rep:+4, clr:+8, next:"s11", note:"Avoiding extreme risk reduces tragedy." }
+      ]
+    },
+
+    s11: {
+      idx: 11,
+      act: "Act 5",
+      title: "The Tomb",
+      quote: "“Thus with a kiss I die.”",
+      text: "You arrive at the final moment. Information is incomplete. Emotions are overwhelming.",
+      choices: [
+        { text: "Act instantly: assume the worst and make a final decision.", tm:+20, rep:-6, clr:-12, next:"end", note:"Impulsive assumptions lead to irreversible consequences." },
+        { text: "Pause and verify: look for proof and ask questions first.", tm:-8, rep:+4, clr:+12, next:"end", note:"Verification interrupts tragedy." },
+        { text: "Call for help: bring witnesses before acting.", tm:-6, rep:+6, clr:+10, next:"end", note:"Communication prevents fatal misunderstanding." }
+      ]
+    },
+
+    end: {
+      idx: 12,
+      act: "Final",
+      title: "Outcome",
+      quote: "Theme: " + THEME,
+      text: "",
+      choices: []
+    }
+  };
+
+  // ===== Utilities =====
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  function pathLabel() {
+    if (state.tm >= 75) return "Spiraling Tragedy";
+    if (state.tm >= 45) return "Risky & Rushed";
+    if (state.tm <= 18) return "Careful & Aware";
+    return "Balanced";
+  }
+
+  function formatDelta(label, value){
+    const sign = value > 0 ? "+" : "";
+    return `${label} ${sign}${value}`;
+  }
+
+  function clearDemoTimer(){
+    if (state.demoTimer) {
+      clearTimeout(state.demoTimer);
+      state.demoTimer = null;
+    }
+  }
+
+  // ===== UI =====
+  function updateUI() {
+    const scene = scenes[state.scene];
+
+    document.getElementById("themeBox").textContent = THEME;
+
+    // Counters
+    document.getElementById("sceneTag").textContent = `Scene ${scene.idx}: ${scene.title}`;
+    document.getElementById("actTag").textContent = scene.act;
+    document.getElementById("pathTag").textContent = `Path: ${pathLabel()}`;
+    document.getElementById("sceneCountTag").textContent = `Scene ${scene.idx} of 12`;
+    document.getElementById("progressBadge").textContent = `Progress: ${scene.idx} / 12`;
+
+    // Meters
+    document.getElementById("tmVal").textContent = state.tm;
+    document.getElementById("repVal").textContent = state.rep;
+    document.getElementById("clrVal").textContent = state.clr;
+
+    document.getElementById("tmBar").style.width = state.tm + "%";
+    document.getElementById("repBar").style.width = state.rep + "%";
+    document.getElementById("clrBar").style.width = state.clr + "%";
+
+    // Text
+    document.getElementById("quoteBox").textContent = scene.quote;
+    document.getElementById("sceneText").textContent = scene.text;
+
+    // Choices
+    const choicesDiv = document.getElementById("choices");
+    const recapBox = document.getElementById("recapBox");
+    choicesDiv.innerHTML = "";
+    recapBox.style.display = "none";
+    recapBox.innerHTML = "";
+
+    clearDemoTimer();
+
+    if (state.scene === "end") {
+      renderEnding();
+      return;
+    }
+
+    scene.choices.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "choice";
+
+      const top = document.createElement("div");
+      top.className = "choiceTop";
+
+      const txt = document.createElement("div");
+      txt.className = "choiceText";
+      txt.textContent = c.text;
+
+      const delta = document.createElement("div");
+      delta.className = "delta";
+      delta.innerHTML =
+        `<span>${formatDelta("Tragedy", c.tm)}</span>
+         <span>${formatDelta("Reputation", c.rep)}</span>
+         <span>${formatDelta("Clarity", c.clr)}</span>`;
+
+      top.appendChild(txt);
+      top.appendChild(delta);
+
+      const why = document.createElement("div");
+      why.className = "why";
+      why.textContent = "Theme connection: " + c.note;
+
+      btn.appendChild(top);
+      btn.appendChild(why);
+
+      btn.addEventListener("click", () => choose(idx));
+      choicesDiv.appendChild(btn);
+    });
+
+    // Demo Mode auto-pick (for filming)
+    if (state.demo) {
+      state.demoTimer = setTimeout(() => {
+        // Pick a choice that looks "interesting" for video:
+        // - If tragedy is low, pick a risky choice sometimes to show meter movement.
+        // - If tragedy is high, pick a safer choice sometimes to show "could have been avoided".
+        const opts = scene.choices;
+        let pick = 0;
+
+        if (state.tm < 35) {
+          pick = indexOfMax(opts, (o) => o.tm); // show meter jump
+          // 35% chance pick a middle option
+          if (Math.random() < 0.35 && opts.length >= 2) pick = 1;
+        } else if (state.tm >= 35 && state.tm < 70) {
+          pick = Math.random() < 0.5 ? indexOfMax(opts, o=>o.tm) : indexOfMin(opts, o=>o.tm);
+        } else {
+          pick = indexOfMin(opts, (o) => o.tm); // reduce tragedy a bit
+        }
+
+        choose(pick);
+      }, 1300);
+    }
+  }
+
+  function indexOfMax(arr, scoreFn){
+    let best = 0, bestScore = -Infinity;
+    arr.forEach((x,i)=>{ const s=scoreFn(x); if (s>bestScore){ bestScore=s; best=i; }});
+    return best;
+  }
+  function indexOfMin(arr, scoreFn){
+    let best = 0, bestScore = Infinity;
+    arr.forEach((x,i)=>{ const s=scoreFn(x); if (s<bestScore){ bestScore=s; best=i; }});
+    return best;
+  }
+
+  function choose(choiceIndex) {
+    const scene = scenes[state.scene];
+    const c = scene.choices[choiceIndex];
+
+    state.history.push({
+      idx: scene.idx,
+      act: scene.act,
+      title: scene.title,
+      choice: c.text,
+      tm: c.tm, rep: c.rep, clr: c.clr
+    });
+
+    state.tm = clamp(state.tm + c.tm, 0, 100);
+    state.rep = clamp(state.rep + c.rep, 0, 100);
+    state.clr = clamp(state.clr + c.clr, 0, 100);
+    state.scene = c.next;
+
+    updateUI();
+  }
+
+  function renderEnding() {
+    const recapBox = document.getElementById("recapBox");
+    recapBox.style.display = "block";
+
+    // Ending logic
+    let endingTitle = "";
+    let endingText = "";
+
+    // If clarity is low, misunderstandings are worse
+    const misunderstandingPenalty = state.clr < 35 ? 10 : 0;
+    const effectiveTragedy = clamp(state.tm + misunderstandingPenalty, 0, 100);
+
+    if (effectiveTragedy >= 80) {
+      endingTitle = "Ending: Too Late";
+      endingText = "Your choices were rushed and emotional. Misunderstandings grew, and consequences became irreversible — matching the tragedy of the play.";
+    } else if (effectiveTragedy >= 50) {
+      endingTitle = "Ending: Preventable Loss";
+      endingText = "You made some thoughtful choices, but one impulsive moment outweighed the rest. The tragedy shows how fast decisions can destroy futures.";
+    } else {
+      endingTitle = "Ending: Tragedy Interrupted (Alternate Outcome)";
+      endingText = "You slowed down, verified information, and communicated clearly. You reduced the chain of irreversible consequences.";
+    }
+
+    scenes.end.text = `${endingTitle} — ${endingText}`;
+    document.getElementById("sceneText").textContent = scenes.end.text;
+
+    // Recap list (great for video)
+    const lines = state.history.map(h =>
+      `• Scene ${h.idx} (${h.act} — ${h.title}): ${h.choice}`
+    );
+
+    recapBox.innerHTML =
+      `<strong>Your Run Recap</strong>
+       <div class="line">Tragedy: ${state.tm} | Reputation: ${state.rep} | Clarity: ${state.clr}</div>
+       <div style="margin-top:10px">${lines.join("<br>")}</div>`;
+  }
+
+  function resetGame() {
+    state.tm = 0;
+    state.rep = 50;
+    state.clr = 50;
+    state.scene = "s1";
+    state.history = [];
+    updateUI();
+  }
+
+  function skipScene(){
+    // Jump forward without changing stats (useful if you want to show later scenes)
+    const scene = scenes[state.scene];
+    if (!scene || state.scene === "end") return;
+
+    // Default: go to first choice's next, but don't apply deltas
+    const next = scene.choices?.[0]?.next;
+    if (next) {
+      state.history.push({
+        idx: scene.idx,
+        act: scene.act,
+        title: scene.title,
+        choice: "[Skipped for demo video]",
+        tm: 0, rep: 0, clr: 0
+      });
+      state.scene = next;
+      updateUI();
+    }
+  }
+
+  // ===== Controls =====
+  document.getElementById("resetBtn").addEventListener("click", resetGame);
+
+  document.getElementById("demoBtn").addEventListener("click", () => {
+    state.demo = !state.demo;
+    document.getElementById("demoBtn").textContent = state.demo ? "Demo Mode: ON" : "Demo Mode: OFF";
+    if (!state.demo) clearDemoTimer();
+    updateUI();
+  });
+
+  document.getElementById("skipBtn").addEventListener("click", skipScene);
+
+  // Init
+  document.getElementById("demoBtn").textContent = state.demo ? "Demo Mode: ON" : "Demo Mode: OFF";
+  updateUI();
+</script>
+</body>
+</html>
